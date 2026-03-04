@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fizzy Pop ✳ — La fête sans compromis</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8453C;
+    --violet: #6B2D8B;
+    --blue: #4169E1;
+    --sky: #6B9FE4;
+    --cyan: #4DC8F0;
+    --orange: #FF7B54;
+    --dark: #1a0a2e;
+    --light: #f8f0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Baloo 2', sans-serif; background: #fff; overflow-x: hidden; }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    isolation: isolate; /* FIX 2 — empêche les sections de créer un contexte d'empilement par-dessus */
+    padding: 0 5%;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* FIX 1 — fond semi-transparent dès le chargement, plus de transparence totale */
+    background: rgba(26,10,46,0.55);
+    backdrop-filter: blur(12px);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(26,10,46,0.92); }
+  .nav-logo { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #fff; text-decoration: none; letter-spacing: 1px; }
+  .nav-logo span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.85); text-decoration: none; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* ─── BUBBLES BG ─── */
+  .bubbles-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bubble { position: absolute; bottom: -60px; border-radius: 50%; opacity: 0.25; animation: riseUp linear infinite; }
+  @keyframes riseUp {
+    0% { transform: translateY(0) scale(1); opacity: 0.25; }
+    100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+  }
+
+  /* ─── SECTIONS — FIX 3 : z-index:1 pour rester sous la navbar ─── */
+  section { position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--red) 0%, var(--violet) 50%, var(--blue) 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 5% 60px; overflow: hidden;
+  }
+  .hero-shapes { position: absolute; inset: 0; pointer-events: none; }
+  .hero-shape { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.3; animation: drift 8s ease-in-out infinite; }
+  @keyframes drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-20px) scale(1.1); } }
+  .hero-badge {
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.35);
+    color: #fff; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 2px;
+    text-transform: uppercase; padding: 8px 20px; border-radius: 50px; margin-bottom: 24px; display: inline-block;
+    animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn { from { opacity:0; transform:scale(0.5); } to { opacity:1; transform:scale(1); } }
+  .hero-title {
+    font-family: 'Fredoka One', cursive; font-size: clamp(3.5rem, 10vw, 7rem); color: #fff;
+    line-height: 1.1; margin-bottom: 16px; text-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    animation: slideUp 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
+  }
+  .hero-title .pop { color: var(--cyan); display: inline-block; animation: popBounce 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.5s both; }
+  @keyframes popBounce { from { opacity:0; transform:scale(0) rotate(-10deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+  .hero-sub { color: rgba(255,255,255,0.9); font-size: clamp(1rem,2.5vw,1.3rem); font-weight: 600; margin-bottom: 50px; animation: slideUp 0.8s ease 0.4s both; max-width: 500px; }
+
+  .hero-cans { display: flex; gap: 30px; justify-content: center; align-items: flex-end; margin-bottom: 50px; animation: slideUp 0.8s ease 0.6s both; flex-wrap: wrap; }
+  .can-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; animation: canFloat ease-in-out infinite; }
+  .can-wrap:nth-child(1) { animation-duration:3.2s; animation-delay:0s; }
+  .can-wrap:nth-child(2) { animation-duration:2.8s; animation-delay:0.4s; }
+  .can-wrap:nth-child(3) { animation-duration:3.5s; animation-delay:0.8s; }
+  @keyframes canFloat { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-14px) rotate(2deg); } }
+  .can-wrap:hover .can-body { transform:scale(1.12) rotate(-5deg); filter:brightness(1.15) drop-shadow(0 20px 30px rgba(0,0,0,0.5)); }
+  .can-label { font-family:'Nunito',sans-serif; font-weight:900; font-size:0.85rem; color:rgba(255,255,255,0.9); letter-spacing:1px; text-transform:uppercase; }
+  .can-body { position:relative; width:80px; height:120px; transition:transform 0.3s,filter 0.3s; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.4)); }
+  .can-body svg { width:100%; height:100%; }
+
+  .hero-btns { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; animation:slideUp 0.8s ease 0.8s both; }
+  .btn-primary { background:#fff; color:var(--violet); font-family:'Nunito',sans-serif; font-weight:900; font-size:1rem; padding:14px 32px; border-radius:50px; border:none; cursor:pointer; text-decoration:none; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 4px 20px rgba(0,0,0,0.2); display:inline-block; }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+  .btn-outline { background:transparent; color:#fff; font-family:'Nunito',sans-serif; font-weight:900; font-size:1rem; padding:14px 32px; border-radius:50px; border:2px solid rgba(255,255,255,0.6); cursor:pointer; text-decoration:none; transition:all 0.2s; display:inline-block; }
+  .btn-outline:hover { background:rgba(255,255,255,0.15); border-color:#fff; transform:translateY(-3px); }
+  .scroll-hint { position:absolute; bottom:30px; color:rgba(255,255,255,0.6); font-size:0.8rem; font-family:'Nunito',sans-serif; display:flex; flex-direction:column; align-items:center; gap:6px; animation:bounce 2s ease infinite; }
+  .scroll-hint::after { content:''; width:2px; height:30px; background:linear-gradient(to bottom,rgba(255,255,255,0.6),transparent); border-radius:2px; }
+  @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(6px); } }
+
+  /* ─── WAVE — z-index:1 cohérent avec les sections ─── */
+  .wave { display:block; width:100%; overflow:hidden; line-height:0; position:relative; z-index:1; }
+  .wave svg { display:block; }
+
+  /* ─── SECTION COMMONS ─── */
+  .section-title { font-family:'Fredoka One',cursive; font-size:clamp(2rem,5vw,3rem); margin-bottom:12px; text-align:center; }
+  .section-sub { text-align:center; font-size:1.1rem; opacity:0.7; margin-bottom:60px; max-width:500px; margin-left:auto; margin-right:auto; }
+  .star { color:var(--cyan); display:inline-block; }
+
+  /* ─── HISTOIRE ─── */
+  #histoire { background:linear-gradient(180deg,#f8f0ff 0%,#e8f4ff 100%); padding:100px 5%; }
+  #histoire .section-title { color:var(--violet); }
+  .timeline { max-width:800px; margin:0 auto; position:relative; }
+  .timeline::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:3px; background:linear-gradient(to bottom,var(--red),var(--violet),var(--blue)); transform:translateX(-50%); border-radius:3px; }
+  .tl-item { display:flex; gap:40px; align-items:center; margin-bottom:60px; opacity:0; transform:translateY(30px); transition:all 0.6s ease; }
+  .tl-item.visible { opacity:1; transform:translateY(0); }
+  .tl-item:nth-child(even) { flex-direction:row-reverse; }
+  .tl-dot { position:absolute; left:50%; transform:translateX(-50%); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:2; flex-shrink:0; }
+  .tl-content { width:calc(50% - 50px); background:#fff; border-radius:20px; padding:28px; box-shadow:0 8px 30px rgba(107,45,139,0.1); }
+  .tl-item:nth-child(even) .tl-content { margin-left:auto; }
+  .tl-content h3 { font-family:'Fredoka One',cursive; font-size:1.4rem; color:var(--violet); margin-bottom:8px; }
+  .tl-content p { color:#555; line-height:1.6; font-size:0.95rem; }
+
+  /* ─── SAVEURS ─── */
+  #saveurs { background:linear-gradient(135deg,var(--red) 0%,var(--violet) 50%,var(--blue) 100%); padding:100px 5%; }
+  #saveurs .section-title { color:#fff; }
+  #saveurs .section-sub { color:rgba(255,255,255,0.8); }
+  .saveurs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; max-width:1000px; margin:0 auto; }
+  .saveur-card { border-radius:28px; padding:40px 30px; text-align:center; cursor:pointer; transition:transform 0.3s,box-shadow 0.3s; opacity:0; transform:translateY(30px); position:relative; overflow:hidden; }
+  .saveur-card::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.08); border-radius:28px; border:1px solid rgba(255,255,255,0.2); }
+  .saveur-card.visible { opacity:1; transform:translateY(0); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .saveur-card:hover { transform:translateY(-10px) scale(1.02); box-shadow:0 25px 50px rgba(0,0,0,0.3); }
+  .saveur-card-myrantille { background:linear-gradient(135deg,#4B6FD4,#6B2D8B); }
+  .saveur-card-redpunch { background:linear-gradient(135deg,#E8453C,#FF7B54); }
+  .saveur-card-violetta { background:linear-gradient(135deg,#7B2FBE,#4B0082); }
+  .saveur-can-wrap { margin:0 auto 24px; width:90px; height:130px; animation:canFloat ease-in-out infinite; position:relative; transition:transform 0.3s; }
+  .saveur-card:hover .saveur-can-wrap { animation:none; transform:scale(1.1) rotate(-5deg); }
+  .saveur-card h3 { font-family:'Fredoka One',cursive; font-size:1.8rem; color:#fff; margin-bottom:10px; }
+  .saveur-card p { color:rgba(255,255,255,0.85); font-size:0.95rem; line-height:1.5; margin-bottom:20px; }
+  .saveur-tags { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .saveur-tag { background:rgba(255,255,255,0.2); color:#fff; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.75rem; padding:4px 12px; border-radius:20px; letter-spacing:0.5px; }
+
+  /* ─── POURQUOI ─── */
+  #pourquoi { background:linear-gradient(180deg,#fff8f0 0%,#f0e8ff 100%); padding:100px 5%; }
+  #pourquoi .section-title { color:var(--dark); }
+  .valeurs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:30px; max-width:1000px; margin:0 auto 80px; }
+  .valeur-card { background:#fff; border-radius:24px; padding:40px 30px; text-align:center; box-shadow:0 8px 30px rgba(107,45,139,0.08); opacity:0; transform:translateY(30px); transition:all 0.6s ease; }
+  .valeur-card.visible { opacity:1; transform:translateY(0); }
+  .valeur-card:hover { transform:translateY(-8px); box-shadow:0 20px 50px rgba(107,45,139,0.15); }
+  .valeur-icon { width:70px; height:70px; border-radius:20px; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+  .valeur-card h3 { font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--violet); margin-bottom:10px; }
+  .valeur-card p { color:#666; line-height:1.6; }
+  .stats-banner { background:var(--dark); border-radius:24px; max-width:900px; margin:0 auto; padding:40px; display:flex; justify-content:space-around; flex-wrap:wrap; gap:20px; }
+  .stat-item { text-align:center; }
+  .stat-num { font-family:'Fredoka One',cursive; font-size:2.5rem; background:linear-gradient(135deg,var(--cyan),var(--blue)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:block; }
+  .stat-lbl { color:rgba(255,255,255,0.6); font-family:'Nunito',sans-serif; font-weight:700; font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; }
+
+  /* ─── CONTACT ─── */
+  #contact { background:var(--dark); padding:100px 5%; }
+  #contact .section-title { color:#fff; }
+  #contact .section-sub { color:rgba(255,255,255,0.5); }
+  .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; max-width:1000px; margin:0 auto; align-items:start; }
+  .contact-info h3 { font-family:'Fredoka One',cursive; font-size:1.8rem; color:var(--cyan); margin-bottom:16px; }
+  .contact-info p { color:rgba(255,255,255,0.65); line-height:1.7; margin-bottom:30px; }
+  .contact-item { display:flex; align-items:center; gap:12px; margin-bottom:14px; color:rgba(255,255,255,0.7); font-family:'Nunito',sans-serif; font-size:0.95rem; }
+  .contact-item span:first-child { font-size:1.3rem; width:40px; height:40px; background:rgba(255,255,255,0.08); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .form-group { margin-bottom:16px; display:flex; flex-direction:column; gap:6px; }
+  .form-group label { color:rgba(255,255,255,0.6); font-family:'Nunito',sans-serif; font-weight:700; font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; }
+  .form-group input, .form-group select, .form-group textarea { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:#fff; font-family:'Nunito',sans-serif; font-size:0.95rem; padding:12px 16px; border-radius:12px; outline:none; transition:border-color 0.3s,background 0.3s; width:100%; }
+  .form-group select option { background:var(--dark); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--cyan); background:rgba(77,200,240,0.08); }
+  .form-group textarea { resize:vertical; min-height:100px; }
+  .btn-submit { width:100%; background:linear-gradient(135deg,var(--red),var(--violet)); color:#fff; font-family:'Nunito',sans-serif; font-weight:900; font-size:1rem; padding:16px; border:none; border-radius:50px; cursor:pointer; letter-spacing:1px; text-transform:uppercase; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 4px 20px rgba(232,69,60,0.3); }
+  .btn-submit:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(232,69,60,0.4); }
+  .success-msg { display:none; text-align:center; padding:30px; background:rgba(77,200,240,0.1); border:1px solid var(--cyan); border-radius:16px; color:var(--cyan); font-family:'Fredoka One',cursive; font-size:1.4rem; animation:popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  /* ─── FOOTER ─── */
+  footer { background:#0d0520; padding:50px 5% 30px; position:relative; z-index:1; }
+  .footer-top { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:40px; margin-bottom:40px; padding-bottom:40px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .footer-brand .nav-logo { font-size:2rem; display:block; margin-bottom:10px; }
+  .footer-brand p { color:rgba(255,255,255,0.4); font-size:0.9rem; }
+  .footer-nav { display:flex; gap:30px; flex-wrap:wrap; }
+  .footer-nav a { color:rgba(255,255,255,0.4); text-decoration:none; font-family:'Nunito',sans-serif; font-size:0.9rem; transition:color 0.3s; }
+  .footer-nav a:hover { color:var(--cyan); }
+  .social-links { display:flex; gap:12px; }
+  .social-link { width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size:1.1rem; text-decoration:none; transition:all 0.3s; }
+  .social-link:hover { background:var(--violet); border-color:var(--violet); transform:translateY(-3px); }
+  .footer-bottom { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .footer-bottom p { color:rgba(255,255,255,0.3); font-size:0.8rem; }
+
+  /* ─── MODAL ─── */
+  .can-modal-overlay { position:fixed; inset:0; z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,0); pointer-events:none; transition:background 0.4s; }
+  .can-modal-overlay.open { background:rgba(0,0,0,0.75); pointer-events:all; backdrop-filter:blur(6px); }
+  .can-modal-box { width:100%; max-width:450px; border-radius:30px; padding:50px 40px; text-align:center; position:relative; opacity:0; transform:scale(0.7) translateY(40px); transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1); overflow:hidden; }
+  .can-modal-overlay.open .can-modal-box { opacity:1; transform:scale(1) translateY(0); }
+  .modal-close { position:absolute; top:16px; right:20px; background:rgba(255,255,255,0.2); border:none; color:#fff; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+  .modal-close:hover { background:rgba(255,255,255,0.35); }
+  .modal-can-display { margin:0 auto 24px; animation:canFloat 3s ease-in-out infinite; }
+  .modal-bubbles { position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:30px; }
+  .modal-bubble { position:absolute; bottom:-20px; border-radius:50%; background:rgba(255,255,255,0.15); animation:riseUp linear infinite; }
+  .modal-name { font-family:'Fredoka One',cursive; font-size:2.2rem; color:#fff; margin-bottom:10px; }
+  .modal-desc { color:rgba(255,255,255,0.8); font-size:0.95rem; line-height:1.6; margin-bottom:24px; }
+  .modal-props { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:28px; }
+  .can-prop { background:rgba(255,255,255,0.2); color:#fff; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.8rem; padding:5px 14px; border-radius:20px; }
+  .modal-cta { background:#fff; color:var(--violet); font-family:'Nunito',sans-serif; font-weight:900; font-size:1rem; padding:14px 36px; border-radius:50px; border:none; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 4px 20px rgba(0,0,0,0.2); }
+  .modal-cta:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width:768px) {
+    .nav-links { display:none; }
+    .contact-grid { grid-template-columns:1fr; }
+    .timeline::before { left:24px; }
+    .tl-item { flex-direction:column !important; padding-left:60px; }
+    .tl-dot { left:24px; }
+    .tl-content { width:100%; margin-left:0 !important; }
+    .hero-cans { gap:15px; }
+    .can-body { width:60px; height:90px; }
+    .footer-top { flex-direction:column; align-items:center; text-align:center; }
+    .footer-nav { justify-content:center; }
+    .form-row { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubbles-bg" id="bubblesContainer"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Fizzy<span>Pop</span> ✳</a>
+  <ul class="nav-links">
+    <li><a href="#histoire">Notre Histoire</a></li>
+    <li><a href="#saveurs">Nos Saveurs</a></li>
+    <li><a href="#pourquoi">Pourquoi Nous</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-shapes">
+    <div class="hero-shape" style="width:400px;height:400px;background:var(--cyan);top:-100px;right:-100px;"></div>
+    <div class="hero-shape" style="width:300px;height:300px;background:var(--orange);bottom:-50px;left:-80px;animation-delay:3s;animation-duration:10s;"></div>
+    <div class="hero-shape" style="width:200px;height:200px;background:#fff;top:40%;left:10%;animation-delay:1.5s;animation-duration:7s;"></div>
+  </div>
+  <span class="hero-badge">🫧 Boisson Pétillante • 0% Alcool • 500ml</span>
+  <h1 class="hero-title">Fizzy <span class="pop">Pop!</span></h1>
+  <p class="hero-sub">La fête sans compromis. Le plaisir sans risque. ✳</p>
+  <div class="hero-cans">
+    <div class="can-wrap" onclick="openCan('myrantille')">
+      <div class="can-body">
+        <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gM" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4B6FD4"/><stop offset="100%" stop-color="#6B2D8B"/></linearGradient>
+            <linearGradient id="topM" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#b0b8c8"/><stop offset="50%" stop-color="#e8edf5"/><stop offset="100%" stop-color="#b0b8c8"/></linearGradient>
+          </defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gM)"/>
+          <rect x="14" y="18" width="12" height="80" rx="6" fill="rgba(255,255,255,0.18)"/>
+          <rect x="10" y="35" width="60" height="50" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="58" font-family="Fredoka One,cursive" font-size="13" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="74" font-family="Fredoka One,cursive" font-size="13" fill="#4DC8F0" text-anchor="middle">POP</text>
+          <text x="40" y="89" font-family="Arial" font-size="10" fill="rgba(255,255,255,0.7)" text-anchor="middle">✳</text>
+          <circle cx="22" cy="30" r="3" fill="rgba(255,255,255,0.3)"/>
+          <circle cx="56" cy="95" r="2" fill="rgba(255,255,255,0.25)"/>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="url(#topM)"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a0a8b8"/>
+          <ellipse cx="40" cy="108" rx="32" ry="6" fill="rgba(0,0,0,0.25)"/>
+        </svg>
+      </div>
+      <span class="can-label">Myrantille</span>
+    </div>
+    <div class="can-wrap" onclick="openCan('redpunch')">
+      <div class="can-body" style="height:130px;width:86px;">
+        <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E8453C"/><stop offset="100%" stop-color="#FF7B54"/></linearGradient>
+            <linearGradient id="topR" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#b0b8c8"/><stop offset="50%" stop-color="#e8edf5"/><stop offset="100%" stop-color="#b0b8c8"/></linearGradient>
+          </defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gR)"/>
+          <rect x="14" y="18" width="12" height="80" rx="6" fill="rgba(255,255,255,0.18)"/>
+          <rect x="10" y="35" width="60" height="50" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="58" font-family="Fredoka One,cursive" font-size="13" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="74" font-family="Fredoka One,cursive" font-size="13" fill="#FFE066" text-anchor="middle">POP</text>
+          <text x="40" y="89" font-family="Arial" font-size="10" fill="rgba(255,255,255,0.7)" text-anchor="middle">✳</text>
+          <circle cx="22" cy="30" r="3" fill="rgba(255,255,255,0.3)"/>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="url(#topR)"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a0a8b8"/>
+          <ellipse cx="40" cy="108" rx="32" ry="6" fill="rgba(0,0,0,0.25)"/>
+        </svg>
+      </div>
+      <span class="can-label">Red-Punch</span>
+    </div>
+    <div class="can-wrap" onclick="openCan('violetta')">
+      <div class="can-body">
+        <svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gV" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7B2FBE"/><stop offset="100%" stop-color="#4B0082"/></linearGradient>
+            <linearGradient id="topV" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#b0b8c8"/><stop offset="50%" stop-color="#e8edf5"/><stop offset="100%" stop-color="#b0b8c8"/></linearGradient>
+          </defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gV)"/>
+          <rect x="14" y="18" width="12" height="80" rx="6" fill="rgba(255,255,255,0.18)"/>
+          <rect x="10" y="35" width="60" height="50" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="58" font-family="Fredoka One,cursive" font-size="13" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="74" font-family="Fredoka One,cursive" font-size="13" fill="#C084FC" text-anchor="middle">POP</text>
+          <text x="40" y="89" font-family="Arial" font-size="10" fill="rgba(255,255,255,0.7)" text-anchor="middle">✳</text>
+          <circle cx="22" cy="30" r="3" fill="rgba(255,255,255,0.3)"/>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="url(#topV)"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a0a8b8"/>
+          <ellipse cx="40" cy="108" rx="32" ry="6" fill="rgba(0,0,0,0.25)"/>
+        </svg>
+      </div>
+      <span class="can-label">Violetta</span>
+    </div>
+  </div>
+  <div class="hero-btns">
+    <a href="#saveurs" class="btn-primary">🫧 Découvrir nos saveurs</a>
+    <a href="#histoire" class="btn-outline">Notre histoire</a>
+  </div>
+  <div class="scroll-hint">Défiler</div>
+</section>
+
+<div class="wave"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px"><path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#f8f0ff"/></svg></div>
+
+<!-- HISTOIRE -->
+<section id="histoire">
+  <h2 class="section-title">Notre <span class="star">Histoire ✳</span></h2>
+  <p class="section-sub">4 amis, une soirée, une décision qui a tout changé.</p>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot" style="background:linear-gradient(135deg,#E8453C,#FF7B54);">🎉</div>
+      <div class="tl-content"><h3>La Soirée</h3><p>Tout commence lors d'une fête entre amis. Quatre inséparables, une nuit censée être mémorable… et une tragique erreur qui allait tout changer.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:linear-gradient(135deg,#6B2D8B,#4169E1);">💔</div>
+      <div class="tl-content"><h3>Le Drame</h3><p>Un accident. Trois survivants. Une promesse faite au bord des larmes : plus jamais. La fête devrait exister sans les risques que l'alcool impose.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:linear-gradient(135deg,#4169E1,#4DC8F0);">💡</div>
+      <div class="tl-content"><h3>L'Idée Pétillante</h3><p>Nolann et ses amis se lancent dans l'aventure : créer une boisson ultra-pétillante, délicieuse, festive — et 100% sans alcool. Fizzy Pop est née.</p></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:linear-gradient(135deg,#4DC8F0,#6B9FE4);">🚀</div>
+      <div class="tl-content"><h3>Le Lancement</h3><p>Trois saveurs, un message fort, une communauté qui grandit. Fizzy Pop prouve que la fête sans compromis, c'est possible — et c'est délicieux.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px"><path d="M0,0 C360,60 1080,0 1440,40 L1440,0 Z" fill="#e8f4ff"/><path d="M0,60 C360,20 1080,60 1440,20 L1440,60 Z" fill="var(--red)" opacity="0.8"/></svg></div>
+
+<!-- SAVEURS -->
+<section id="saveurs">
+  <h2 class="section-title" style="color:#fff;">Nos <span style="color:var(--cyan)">Saveurs ✳</span></h2>
+  <p class="section-sub">Trois univers fruités, zéro alcool, 100% pétillant.</p>
+  <div class="saveurs-grid">
+    <div class="saveur-card saveur-card-myrantille" onclick="openCan('myrantille')">
+      <div class="saveur-can-wrap" style="animation-duration:3.2s;">
+        <svg viewBox="0 0 80 120" width="90" height="130" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gM2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5580E4"/><stop offset="100%" stop-color="#7B3DAB"/></linearGradient></defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gM2)"/>
+          <rect x="14" y="18" width="10" height="78" rx="5" fill="rgba(255,255,255,0.2)"/>
+          <rect x="10" y="36" width="60" height="48" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="57" font-family="Fredoka One,cursive" font-size="12" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="72" font-family="Fredoka One,cursive" font-size="12" fill="#4DC8F0" text-anchor="middle">POP</text>
+          <text x="40" y="85" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle" font-family="Arial">✳</text>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="#d0d8e8"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a8b0c0"/>
+          <ellipse cx="40" cy="108" rx="32" ry="5" fill="rgba(0,0,0,0.2)"/>
+        </svg>
+      </div>
+      <h3>Myrantille</h3>
+      <p>Myrtille & framboise, ultra pétillant, un voyage fruité à chaque gorgée.</p>
+      <div class="saveur-tags"><span class="saveur-tag">🫐 Fruits Rouges</span><span class="saveur-tag">500ml</span><span class="saveur-tag">Sans Sucre</span><span class="saveur-tag">Ultra Pétillant</span></div>
+    </div>
+    <div class="saveur-card saveur-card-redpunch" onclick="openCan('redpunch')">
+      <div class="saveur-can-wrap" style="animation-duration:2.8s;animation-delay:0.3s;">
+        <svg viewBox="0 0 80 120" width="90" height="130" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gR2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F05848"/><stop offset="100%" stop-color="#FF8C66"/></linearGradient></defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gR2)"/>
+          <rect x="14" y="18" width="10" height="78" rx="5" fill="rgba(255,255,255,0.2)"/>
+          <rect x="10" y="36" width="60" height="48" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="57" font-family="Fredoka One,cursive" font-size="12" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="72" font-family="Fredoka One,cursive" font-size="12" fill="#FFE066" text-anchor="middle">POP</text>
+          <text x="40" y="85" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle" font-family="Arial">✳</text>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="#d0d8e8"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a8b0c0"/>
+          <ellipse cx="40" cy="108" rx="32" ry="5" fill="rgba(0,0,0,0.2)"/>
+        </svg>
+      </div>
+      <h3>Red-Punch</h3>
+      <p>Explosion de punch tropical intense, fruité et rafraîchissant à souhait.</p>
+      <div class="saveur-tags"><span class="saveur-tag">🍒 Tropical</span><span class="saveur-tag">500ml</span><span class="saveur-tag">Sans Alcool</span><span class="saveur-tag">Ultra Boost</span></div>
+    </div>
+    <div class="saveur-card saveur-card-violetta" onclick="openCan('violetta')">
+      <div class="saveur-can-wrap" style="animation-duration:3.6s;animation-delay:0.6s;">
+        <svg viewBox="0 0 80 120" width="90" height="130" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gV2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B3FCE"/><stop offset="100%" stop-color="#5C1090"/></linearGradient></defs>
+          <rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gV2)"/>
+          <rect x="14" y="18" width="10" height="78" rx="5" fill="rgba(255,255,255,0.2)"/>
+          <rect x="10" y="36" width="60" height="48" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <text x="40" y="57" font-family="Fredoka One,cursive" font-size="12" fill="#fff" text-anchor="middle">FIZZY</text>
+          <text x="40" y="72" font-family="Fredoka One,cursive" font-size="12" fill="#C084FC" text-anchor="middle">POP</text>
+          <text x="40" y="85" font-size="9" fill="rgba(255,255,255,0.6)" text-anchor="middle" font-family="Arial">✳</text>
+          <ellipse cx="40" cy="12" rx="32" ry="7" fill="#d0d8e8"/>
+          <rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/>
+          <circle cx="44" cy="9" r="3" fill="#a8b0c0"/>
+          <ellipse cx="40" cy="108" rx="32" ry="5" fill="rgba(0,0,0,0.2)"/>
+        </svg>
+      </div>
+      <h3>Violetta</h3>
+      <p>Raisin & violette, mariage subtil et élégant pour les palais raffinés.</p>
+      <div class="saveur-tags"><span class="saveur-tag">🍇 Raisin</span><span class="saveur-tag">500ml</span><span class="saveur-tag">Sans Sucre</span><span class="saveur-tag">Délicat</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wave"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px"><path d="M0,40 C360,0 1080,60 1440,20 L1440,60 L0,60 Z" fill="#fff8f0"/></svg></div>
+
+<!-- POURQUOI -->
+<section id="pourquoi">
+  <h2 class="section-title">Pourquoi <span class="star">Fizzy Pop ✳</span></h2>
+  <p class="section-sub">Trois valeurs, une vision : la fête pour tous, sans exception.</p>
+  <div class="valeurs-grid">
+    <div class="valeur-card">
+      <div class="valeur-icon" style="background:linear-gradient(135deg,#E8453C22,#E8453C44);">🛡️</div>
+      <h3>Sécurité</h3>
+      <p>Zéro alcool, zéro risque. Profitez de chaque moment sans mettre en danger votre vie ou celle des autres.</p>
+    </div>
+    <div class="valeur-card">
+      <div class="valeur-icon" style="background:linear-gradient(135deg,#4DC8F022,#4DC8F044);">🎉</div>
+      <h3>Plaisir</h3>
+      <p>Des saveurs explosives, ultra-pétillantes, conçues pour que la fête soit encore meilleure sans alcool.</p>
+    </div>
+    <div class="valeur-card">
+      <div class="valeur-icon" style="background:linear-gradient(135deg,#4169E122,#4169E144);">💚</div>
+      <h3>Responsabilité</h3>
+      <p>Parce que nous croyons que chacun mérite de rentrer chez soi. Fizzy Pop c'est la conscience collective.</p>
+    </div>
+  </div>
+  <div class="stats-banner">
+    <div class="stat-item"><span class="stat-num">3</span><span class="stat-lbl">Saveurs</span></div>
+    <div class="stat-item"><span class="stat-num">0%</span><span class="stat-lbl">Alcool</span></div>
+    <div class="stat-item"><span class="stat-num">500ml</span><span class="stat-lbl">Par canette</span></div>
+    <div class="stat-item"><span class="stat-num">100%</span><span class="stat-lbl">Festif</span></div>
+  </div>
+</section>
+
+<div class="wave"><svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px"><path d="M0,20 C360,60 1080,0 1440,40 L1440,60 L0,60 Z" fill="var(--dark)"/></svg></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="section-title">Nous <span style="color:var(--cyan)">Contacter ✳</span></h2>
+  <p class="section-sub">Fan, revendeur, événement ? On veut vous entendre !</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Rejoignez l'aventure</h3>
+      <p>Que vous soyez un fan de la première heure, un futur revendeur, ou que vous souhaitiez nous avoir à votre événement — parlons-en !</p>
+      <div class="contact-item"><span>📧</span><span>hello@fizzypop.fr</span></div>
+      <div class="contact-item"><span>📍</span><span>France</span></div>
+      <div class="contact-item"><span>🫧</span><span>Toujours pétillant, jamais alcoolisé</span></div>
+    </div>
+    <div>
+      <div id="contactForm">
+        <div class="form-row">
+          <div class="form-group"><label>Prénom</label><input type="text" placeholder="Alex"/></div>
+          <div class="form-group"><label>Nom</label><input type="text" placeholder="Martin"/></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="alex@email.com"/></div>
+        <div class="form-group">
+          <label>Je suis</label>
+          <select><option>👤 Fan</option><option>🏪 Revendeur</option><option>🎪 Organisateur d'événement</option><option>📱 Influenceur</option></select>
+        </div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Dites-nous tout... 🫧"></textarea></div>
+        <button class="btn-submit" onclick="submitForm()">Envoyer ✳</button>
+      </div>
+      <div class="success-msg" id="successMsg">🫧 Message envoyé !<br>On revient vers vous très vite ✳</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Fizzy<span>Pop</span> ✳</a>
+      <p>La fête sans compromis ✳</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="#histoire">Notre Histoire</a>
+      <a href="#saveurs">Nos Saveurs</a>
+      <a href="#pourquoi">Pourquoi Nous</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="social-links">
+      <a class="social-link" href="#" title="Instagram">📸</a>
+      <a class="social-link" href="#" title="TikTok">🎵</a>
+      <a class="social-link" href="#" title="YouTube">▶️</a>
+      <a class="social-link" href="#" title="Discord">💬</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Fizzy Pop — Créé par Nolann</p>
+    <p>Fait avec 🫧 et beaucoup de pétillant</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="can-modal-overlay" id="canModal" onclick="closeCanModal(event)">
+  <div class="can-modal-box" id="canModalBox">
+    <button class="modal-close" onclick="closeCan()">✕</button>
+    <div class="modal-bubbles" id="modalBubbles"></div>
+    <div class="modal-can-display" id="modalCanSvg"></div>
+    <div class="modal-name" id="modalName"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-props" id="modalProps"></div>
+    <button class="modal-cta">🫧 Commander bientôt</button>
+  </div>
+</div>
+
+<script>
+  const container = document.getElementById('bubblesContainer');
+  const colors = ['#E8453C','#6B2D8B','#4169E1','#4DC8F0','#FF7B54','#6B9FE4'];
+  for(let i=0;i<12;i++){
+    const b=document.createElement('div'); b.className='bubble';
+    const s=15+Math.random()*50;
+    b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+    container.appendChild(b);
+  }
+
+  window.addEventListener('scroll',()=>{
+    document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+  });
+
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),e.target.dataset.delay||0);
+    });
+  },{threshold:0.15});
+  document.querySelectorAll('.tl-item,.saveur-card,.valeur-card').forEach((el,i)=>{el.dataset.delay=i*120;observer.observe(el);});
+
+  const cans={
+    myrantille:{name:'Myrantille',desc:'Un voyage fruité mêlant myrtille et framboise, ultra pétillant et sans sucre ajouté.',props:['🫐 Fruits Rouges','500ml','Sans Sucre','Ultra Pétillant','0% Alcool'],grad:['#4B6FD4','#6B2D8B'],popColor:'#4DC8F0',bg:'linear-gradient(135deg,#4B6FD4,#6B2D8B)'},
+    redpunch:{name:'Red-Punch',desc:"L'explosion de punch tropical intense et fruité qui réveille toutes les papilles.",props:['🍒 Tropical','500ml','Sans Alcool','Ultra Boost','0% Alcool'],grad:['#E8453C','#FF7B54'],popColor:'#FFE066',bg:'linear-gradient(135deg,#E8453C,#FF7B54)'},
+    violetta:{name:'Violetta',desc:'Le mariage subtil du raisin et de la violette. Doux, élégant et inoubliable.',props:['🍇 Raisin','500ml','Sans Sucre','Délicat','0% Alcool'],grad:['#7B2FBE','#4B0082'],popColor:'#C084FC',bg:'linear-gradient(135deg,#7B2FBE,#4B0082)'}
+  };
+
+  function makeSvg(id){
+    const d=cans[id],g0=d.grad[0],g1=d.grad[1],pc=d.popColor;
+    return `<svg viewBox="0 0 80 120" width="120" height="160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gMod" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${g0}"/><stop offset="100%" stop-color="${g1}"/></linearGradient></defs><rect x="8" y="12" width="64" height="96" rx="14" fill="url(#gMod)"/><rect x="14" y="18" width="10" height="78" rx="5" fill="rgba(255,255,255,0.22)"/><rect x="10" y="36" width="60" height="48" rx="6" fill="rgba(255,255,255,0.13)"/><text x="40" y="57" font-family="Fredoka One,cursive" font-size="12" fill="#fff" text-anchor="middle">FIZZY</text><text x="40" y="72" font-family="Fredoka One,cursive" font-size="12" fill="${pc}" text-anchor="middle">POP</text><text x="40" y="85" font-size="9" fill="rgba(255,255,255,0.65)" text-anchor="middle" font-family="Arial">✳</text><circle cx="22" cy="30" r="3" fill="rgba(255,255,255,0.3)"/><ellipse cx="40" cy="12" rx="32" ry="7" fill="#d0d8e8"/><rect x="34" y="6" width="12" height="6" rx="3" fill="#c0c8d8"/><circle cx="44" cy="9" r="3" fill="#a8b0c0"/><ellipse cx="40" cy="108" rx="32" ry="5" fill="rgba(0,0,0,0.22)"/></svg>`;
+  }
+
+  function openCan(id){
+    const d=cans[id],box=document.getElementById('canModalBox');
+    box.style.background=d.bg;
+    document.getElementById('modalCanSvg').innerHTML=makeSvg(id);
+    document.getElementById('modalName').textContent=d.name;
+    document.getElementById('modalDesc').textContent=d.desc;
+    document.getElementById('modalProps').innerHTML=d.props.map(p=>`<span class="can-prop">${p}</span>`).join('');
+    const mb=document.getElementById('modalBubbles'); mb.innerHTML='';
+    for(let i=0;i<8;i++){const b=document.createElement('div');b.className='modal-bubble';const s=6+Math.random()*18;b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*3}s;`;mb.appendChild(b);}
+    document.getElementById('canModal').classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeCan(){document.getElementById('canModal').classList.remove('open');document.body.style.overflow='';}
+  function closeCanModal(e){if(e.target===document.getElementById('canModal'))closeCan();}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCan();});
+  function submitForm(){document.getElementById('contactForm').style.display='none';document.getElementById('successMsg').style.display='block';}
+</script>
+</body>
+</html>
